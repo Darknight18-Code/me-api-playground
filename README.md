@@ -3,6 +3,10 @@
 A take-home assessment project for **Backend & AI Intern** role.  
 This app stores my candidate profile in a MongoDB database, exposes APIs to query profile data, and provides a minimal frontend to view/search my details.
 
+## Live URL
+https://me-api-playground-tvy7.vercel.app/
+
+
 ---
 
 ## ⚙️ Tech Stack / Architecture
