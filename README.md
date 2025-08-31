@@ -1,40 +1,179 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# Me-API Playground
 
-## Getting Started
+A take-home assessment project for **Backend & AI Intern** role.  
+This app stores my candidate profile in a MongoDB database, exposes APIs to query profile data, and provides a minimal frontend to view/search my details.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## ⚙️ Tech Stack / Architecture
+- **Frontend:** Next.js (Pages Router), TypeScript, TailwindCSS  
+- **Backend:** Next.js API Routes, Express-style handlers  
+- **Database:** MongoDB Atlas (via Mongoose ODM)  
+- **Deployment:** Vercel (frontend) + MongoDB Atlas (DB)  
+
+
+---
+
+## 🗄️ Database Schema
+
+**Collection: `candidates`**
+```js
+{
+  name: String,
+  email: { type: String, unique: true },
+  education: String,
+  skills: [String],
+  projects: [
+    {
+      title: String,
+      description: String,
+      links: [String],
+      skills: [String]
+    }
+  ],
+  work: [
+    {
+      company: String,
+      role: String,
+      duration: String,
+      description: String
+    }
+  ],
+  links: {
+    github: String,
+    linkedin: String,
+    portfolio: String
+  }
+}
+```
+## 🛠️ Setup
+
+### 🔹 Local Development Setup
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/your-username/me-api-playground.git
+   cd me-api-playground
+
+   Install dependencies
+   npm install
+   Environment Variables
+    Create a .env.local file in the project root:
+
+    MONGODB_URI="your-mongodb-atlas-connection-uri"
+
+
+    Replace your-mongodb-atlas-connection-uri with your actual MongoDB Atlas URI (with username, password, cluster, and db name).
+
+    Example:
+
+    MONGODB_URI="mongodb+srv://<username>:<password>@cluster0.mongodb.net/me-api-playground"
+
+
+    Seed the database with my profile
+    This clears any old data and inserts my profile from src/scripts/seed.ts.
+
+    npm run seed
+
+
+    Run the development server
+
+    npm run dev
+
+
+    Open http://localhost:3000
+    to view the app.
+
+    API base URL (local): http://localhost:3000/api
+
+
+#
+### Production / Deployment Setup
+```
+Frontend & Backend Hosting
+
+This project is a Next.js full-stack app (frontend + API routes).
+
+Easiest way: Deploy to Vercel.
+
+Steps:
+
+Push your repo to GitHub.
+
+Go to https://vercel.com
+ → New Project → Import your GitHub repo.
+
+Configure environment variable in Vercel:
+
+MONGODB_URI="your-mongodb-atlas-connection-uri"
+
+Deploy.
+
+✅ Vercel will build both frontend & backend automatically.
+
+Database
+
+Use MongoDB Atlas for production database.
+
+Ensure you have:
+
+Added your Vercel domain (e.g., https://me-api-playground.vercel.app) to Atlas Network Access → IP Whitelist.
+
+User credentials for DB are correct in MONGODB_URI.
+
+Accessing the app
+
+Frontend (Profile UI): https://<your-vercel-app>.vercel.app
+
+API Base: https://<your-vercel-app>.vercel.app/api
+
+Example: https://me-api-playground.vercel.app/api/profile
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+# API Test Commands (cURL)
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+Use these commands to quickly test the API after running locally (`http://localhost:3000`) or on production (`https://<your-vercel-app>.vercel.app`).
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+---
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+### 1. Health Check
+```bash
+curl -X GET http://localhost:3000/api/health
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+curl -X GET http://localhost:3000/api/profile
 
-## Learn More
+curl -X GET http://localhost:3000/api/projects
 
-To learn more about Next.js, take a look at the following resources:
+curl -X GET "http://localhost:3000/api/projects?skill=Next.js"
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
+curl -X GET "http://localhost:3000/api/search?q=resume"
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+curl -X PUT http://localhost:3000/api/profile \
+  -H "Content-Type: application/json" \
+  -d '{
+    "education": "B.Tech in Computer Science & Engineering, Manipal University Jaipur (2022–2026, GPA 8.1/10)",
+    "skills": ["React", "Next.js", "TypeScript", "MongoDB", "TailwindCSS", "Node.js", "AI/ML"]
+  }'
+```
+## ⚠️ Known Limitations
 
-## Deploy on Vercel
+- **Authentication:** No authentication implemented. All write operations (create/update profile) are open — suitable only for demo purposes.  
+- **UI:** The frontend is minimal and designed for functionality rather than production-level design polish.  
+- **Single User Only:** The database is seeded with one candidate profile (myself). Multi-user support is not implemented.  
+- **Features Missing:** Pagination, rate limiting, and request validation are not included.  
+- **Testing:** No automated test suite is provided. API testing is expected via cURL/Postman.  
+- **Error Handling:** Basic error handling only — advanced logging/monitoring not yet added.  
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📄 Resume
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+[View Resume (Google Drive Link)](https://drive.google.com/file/d/12rCMVgjWJAi7byPKWdhhKtmidskWKRIt/view?usp=drive_link)
+
+
+
+
+
+   
+
+
+
+
